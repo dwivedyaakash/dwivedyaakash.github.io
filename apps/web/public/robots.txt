@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dwivedyaakash.github.io/sitemap-index.xml

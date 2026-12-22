@@ -1,0 +1,168 @@
+@import 'tailwindcss';
+@import './tokens.css';
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/inter-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/inter-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/inter-latin-600.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('Helvetica Neue');
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-500.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Menlo'), local('Consolas'), local('Courier New');
+  size-adjust: 100%;
+  ascent-override: 95%;
+  descent-override: 24%;
+}
+
+@layer base {
+  html {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: var(--selection);
+    color: var(--ink);
+  }
+
+  code,
+  pre,
+  kbd,
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  a {
+    color: var(--ink);
+    text-decoration-line: underline;
+    text-decoration-color: var(--border);
+    text-underline-offset: 4px;
+    transition: color 150ms ease, text-decoration-color 150ms ease, opacity 150ms ease;
+  }
+
+  a:hover {
+    color: var(--blue);
+    text-decoration-style: wavy;
+    text-decoration-color: var(--blue);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+.work-card {
+  border: 1px solid var(--border);
+  background-color: var(--canvas);
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+}
+
+html[data-theme='paper'] [data-theme-segment='paper'],
+html[data-theme='night'] [data-theme-segment='night'] {
+  background-color: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+html[data-theme='paper'] [data-theme-segment='night'],
+html[data-theme='night'] [data-theme-segment='paper'] {
+  background-color: transparent;
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.work-card:hover {
+  border-color: var(--blue);
+  box-shadow: 2px 2px 0 var(--blue);
+  transform: translate(-1px, -1px);
+}
+
+.cursor-block {
+  display: inline-block;
+  width: 0.5rem;
+  height: 1.05em;
+  vertical-align: -0.15em;
+  background-color: var(--mint);
+}
+
+@keyframes cursor-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cursor-block {
+    animation: cursor-blink 1.1s steps(1, end) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .work-card {
+    transition: none;
+  }
+  .work-card:hover {
+    transform: none;
+  }
+  .cursor-block {
+    animation: none;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}

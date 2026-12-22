@@ -1,0 +1,73 @@
+---
+import { siteConfig } from '../config/site';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header class='pb-10'>
+  <div class='flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4 font-mono text-xs'>
+    <p class='inline-flex items-center gap-2 text-[var(--mint)]'>
+      <span aria-hidden='true'>●</span>
+      <span>{siteConfig.availabilityStatus}</span>
+    </p>
+
+    <ThemeToggle />
+  </div>
+
+  <div class='mt-8'>
+    <h1 class='text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl'>
+      {siteConfig.name}
+    </h1>
+    <p class='mt-1.5 text-base font-medium text-[var(--blue)] sm:text-lg'>
+      {siteConfig.role}
+    </p>
+
+    <div class='mt-5 max-w-[56ch] space-y-3'>
+      <p class='text-[15.5px] leading-relaxed text-[var(--ink)] sm:text-base'>
+        Android roots, full-stack habits, applied AI on top.
+      </p>
+      <p class='text-[15px] leading-relaxed text-[var(--muted)]'>
+        Previously shipped enterprise cloud, messaging, and security apps at NxtGenAI. Now building
+        products with practical AI at the core.
+      </p>
+    </div>
+
+    <nav aria-label='Direct profile links' class='mt-6 flex flex-wrap items-center gap-x-5 gap-y-3 font-mono text-[13px]'>
+      <a
+        href={siteConfig.links.resume}
+        target='_blank'
+        rel='noopener noreferrer'
+        class='inline-flex items-center gap-1 rounded-sm border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 font-mono text-[13px] font-medium text-[var(--ink)] no-underline transition-[transform,box-shadow,border-color,color] duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--blue)] hover:text-[var(--blue)] hover:shadow-[2px_2px_0_var(--blue)] motion-reduce:transition-none motion-reduce:hover:transform-none'
+      >
+        <span>Resume</span>
+        <span aria-hidden='true'>↗</span>
+      </a>
+
+      <a
+        href={siteConfig.links.github}
+        target='_blank'
+        rel='noopener noreferrer'
+        class='underline decoration-[var(--border)] underline-offset-4'
+      >
+        GitHub
+      </a>
+
+      <a
+        href={siteConfig.links.linkedin}
+        target='_blank'
+        rel='noopener noreferrer'
+        class='underline decoration-[var(--border)] underline-offset-4'
+      >
+        LinkedIn
+      </a>
+
+      <a
+        href={siteConfig.links.email}
+        data-copy-email
+        class='underline decoration-[var(--border)] underline-offset-4'
+      >
+        Email
+      </a>
+      <span data-copy-status aria-live='polite' class='sr-only'></span>
+    </nav>
+  </div>
+</header>
