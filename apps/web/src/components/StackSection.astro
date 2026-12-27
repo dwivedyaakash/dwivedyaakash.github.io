@@ -1,0 +1,21 @@
+---
+import { stackTomlSections } from '../data/stack';
+---
+
+<section id='stack' aria-labelledby='stack-heading' class='border-t border-[var(--border)] py-10'>
+  <h2 id='stack-heading' class='font-mono text-xs font-medium text-[var(--muted)]'>
+    // stack
+  </h2>
+
+  <div class='mt-5 rounded-sm border border-[var(--border)] bg-[var(--surface)]'>
+    <div class='overflow-x-auto p-4 font-mono text-[13px] leading-relaxed whitespace-pre text-[var(--ink)] sm:p-5'>
+      <code class='block'><span class='block italic text-[var(--muted)]'># stack.conf</span>{stackTomlSections.map((section) => (
+        <span class='mt-3 block'><span class='block font-medium text-[var(--blue)]'>[{section.name}]</span>{section.entries.map((entry) => (
+          <span class='block'><span class='text-[var(--ink)]'>{entry.key}</span> <span class='text-[var(--muted)]'>= [</span>{entry.values.map((val, idx) => (
+            <><span class='text-[var(--mint)]'>"{val}"</span>{idx < entry.values.length - 1 && <span class='text-[var(--muted)]'>, </span>}</>
+          ))}<span class='text-[var(--muted)]'>]</span>{entry.comment && <span class='italic text-[var(--muted)]'>{'  '}{entry.comment}</span>}</span>
+        ))}</span>
+      ))}</code>
+    </div>
+  </div>
+</section>

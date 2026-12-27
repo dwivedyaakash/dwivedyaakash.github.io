@@ -1,0 +1,77 @@
+---
+import { siteConfig } from '../config/site';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalUrl?: string;
+  noindex?: boolean;
+}
+
+const {
+  title = `${siteConfig.name} — ${siteConfig.role}`,
+  description = `${siteConfig.role} · ${siteConfig.tagline}`,
+  canonicalUrl = siteConfig.canonicalUrl,
+  noindex = false,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang='en' data-theme='paper'>
+  <head>
+    <meta charset='UTF-8' />
+    <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <title>{title}</title>
+    {noindex && <meta name='robots' content='noindex' />}
+    <meta name='description' content={description} />
+    <meta
+      name='keywords'
+      content='Aakash Dwivedy, dwivedyaakash, Mobile Engineer, Full-Stack AI Engineer, Kotlin, Jetpack Compose, React Native, TypeScript, On-Device RAG, WebRTC, XMPP'
+    />
+    <link rel='canonical' href={canonicalUrl} />
+    <meta property='og:type' content='website' />
+    <meta property='og:url' content={canonicalUrl} />
+    <meta property='og:title' content={title} />
+    <meta property='og:description' content={description} />
+    <meta property='twitter:card' content='summary' />
+    <meta property='twitter:title' content={title} />
+    <meta property='twitter:description' content={description} />
+    <link rel='icon' type='image/png' href='/favicon.png?v=1' />
+
+    <script is:inline>
+      (function () {
+        var applyTheme = function () {
+          var theme = 'paper';
+          try {
+            var saved = window.localStorage.getItem('theme');
+            if (saved === 'night' || saved === 'paper') theme = saved;
+          } catch (e) {}
+          document.documentElement.dataset.theme = theme;
+        };
+        applyTheme();
+        window.addEventListener('pageshow', function (e) {
+          if (e.persisted) applyTheme();
+        });
+      })();
+    </script>
+  </head>
+  <body id='top' class='min-h-screen bg-[var(--canvas)] text-[var(--ink)]'>
+    <a
+      href='#main-content'
+      class='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:border focus:border-[var(--blue)] focus:bg-[var(--canvas)] focus:px-3 focus:py-1.5 focus:font-mono focus:text-xs focus:text-[var(--ink)]'
+    >
+      Skip to content
+    </a>
+
+    <div class='mx-auto max-w-2xl px-6 py-10 sm:py-14'>
+      <main id='main-content'>
+        <slot />
+      </main>
+    </div>
+
+    <script>
+      import '../scripts/ui';
+    </script>
+  </body>
+</html>

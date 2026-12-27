@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Footer from '../components/Footer.astro';
+import { siteConfig } from '../config/site';
+
+const homeHref = import.meta.env.BASE_URL || '/';
+---
+
+<BaseLayout title={`404 — ${siteConfig.name}`} noindex={true}>
+  <section class='py-14'>
+    <p class='font-mono text-xs font-medium text-[var(--tangerine)]'>// 404</p>
+    <h1 class='mt-2 text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl'>
+      Wrong turn.
+    </h1>
+    <p class='mt-3 max-w-[56ch] text-[15px] leading-relaxed text-[var(--muted)]'>
+      Nothing lives at{' '}
+      <code
+        id='missing-path'
+        class='break-all rounded-sm bg-[var(--surface)] px-1.5 py-0.5 font-mono text-[13.5px] text-[var(--ink)]'
+      >
+        this URL
+      </code>{' '}
+      — check the spelling or head back.
+    </p>
+
+    <div class='mt-7'>
+      <a
+        href={homeHref}
+        class='inline-flex items-center gap-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink)] no-underline transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--blue)] hover:text-[var(--blue)] hover:shadow-[2px_2px_0_var(--blue)] motion-reduce:transition-none motion-reduce:hover:transform-none'
+      >
+        ← back to portfolio
+      </a>
+    </div>
+  </section>
+
+  <Footer showBackToTop={false} />
+
+  <script is:inline>
+    (function () {
+      var el = document.getElementById('missing-path');
+      if (!el) return;
+      var raw = window.location.pathname;
+      if (!raw || raw === '/404' || raw === '/404.html') return;
+      el.textContent = raw.length > 64 ? raw.slice(0, 64) + '…' : raw;
+    })();
+  </script>
+</BaseLayout>

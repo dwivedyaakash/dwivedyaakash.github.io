@@ -1,0 +1,51 @@
+name: CI Verification
+
+on:
+  push:
+    branches: [v2, main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Strict TypeScript & Astro checks
+        run: pnpm check
+
+      - name: Build static site
+        run: pnpm build
+
+      - name: Check WCAG AA token contrast
+        run: pnpm check:contrast
+
+      - name: Check placeholders (strict on main, warn on draft branches)
+        run: |
+          if [ "${{ github.ref_name }}" = "main" ]; then
+            pnpm check:placeholders --strict
+          else
+            pnpm check:placeholders
+          fi
+
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Run Playwright smoke tests
+        run: pnpm test:smoke

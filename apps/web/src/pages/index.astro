@@ -1,0 +1,39 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import WorkCard from '../components/WorkCard.astro';
+import ExperienceSection from '../components/ExperienceSection.astro';
+import StackSection from '../components/StackSection.astro';
+import Contact from '../components/Contact.astro';
+import Footer from '../components/Footer.astro';
+
+const workEntries = (await getCollection('work')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<BaseLayout>
+  <Header />
+
+  <section
+    id='selected-work'
+    aria-labelledby='selected-work-heading'
+    class='border-t border-[var(--border)] py-10'
+  >
+    <h2 id='selected-work-heading' class='font-mono text-xs font-medium text-[var(--muted)]'>
+      // work
+    </h2>
+
+    <div class='mt-6 space-y-6'>
+      {workEntries.map((entry) => <WorkCard entry={entry} />)}
+    </div>
+  </section>
+
+  <ExperienceSection />
+  <StackSection />
+  <Contact />
+
+  <!-- Reserved anchor note: if 002-grounded-ask (#ask-slot) is re-added later, label it // 05. ask -->
+  <Footer />
+</BaseLayout>

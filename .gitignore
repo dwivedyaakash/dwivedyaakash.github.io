@@ -15,7 +15,19 @@ pnpm-debug.log*
 
 # environment variables
 .env
-.env.production
+.env.*
 
 # macOS-specific files
 .DS_Store
+
+# Playwright artifacts
+test-results/
+playwright-report/
+
+# Local Spec Kit & agent tooling
+.agents/
+.specify/
+specs/
+
+# Editor config
+.vscode/
