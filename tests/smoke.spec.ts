@@ -299,7 +299,7 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     });
 
     await page.goto('/404.html');
-    await expect(page).toHaveTitle('404 — Aakash Dwivedy');
+    await expect(page).toHaveTitle('404 | Aakash Dwivedy');
     await expect(page.locator("meta[name='robots']")).toHaveAttribute('content', 'noindex');
     await expect(page.getByText('// 404')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Wrong turn.', level: 1 })).toBeVisible();
