@@ -34,7 +34,7 @@ function contrastRatio(fg: string, bg: string): number {
 }
 
 const css = fs.readFileSync(TOKENS_PATH, 'utf-8');
-const paper = parseThemeTokens(css, /:root,\s*\[data-theme='paper'\]\s*\{([\s\S]*?)\}/);
+const paper = parseThemeTokens(css, /\[data-theme='paper'\]\s*\{([\s\S]*?)\}/);
 const night = parseThemeTokens(css, /\[data-theme='night'\]\s*\{([\s\S]*?)\}/);
 
 interface PairCheck {
