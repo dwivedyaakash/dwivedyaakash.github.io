@@ -3,17 +3,33 @@ import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   entry: CollectionEntry<'work'>;
+  showDetails?: boolean;
+  linkTitle?: boolean;
+  showTags?: boolean;
 }
 
-const { entry } = Astro.props;
-const { title, subtitle, tags, repoUrl, adr } = entry.data;
+const { entry, showDetails = true, linkTitle = true, showTags = true } = Astro.props;
+const { title, subtitle, tags, repoUrl, adr, pageUrl, description, features, privacyNotice, privacyUrl, downloadUnavailable, callout } = entry.data;
 ---
 
 <article class='work-card rounded-sm p-5'>
   <div class='flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
     <h3 class='text-base font-semibold text-[var(--ink)]'>
       {
-        repoUrl ? (
+        pageUrl && linkTitle ? (
+          <a
+            href={pageUrl}
+            class='group inline-flex items-baseline gap-1.5 underline decoration-[var(--border)] underline-offset-4'
+          >
+            <span>{title}</span>
+            <span
+              aria-hidden='true'
+              class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+            >
+              ↗
+            </span>
+          </a>
+        ) : repoUrl ? (
           <a
             href={repoUrl}
             target='_blank'
@@ -45,12 +61,18 @@ const { title, subtitle, tags, repoUrl, adr } = entry.data;
       )
     }
 
-    <p class='border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>
-      {adr.tradeoff}
-    </p>
+    {showDetails && privacyNotice && <p class='text-[14.5px] leading-relaxed text-[var(--muted)]'>{privacyNotice}</p>}
+    {adr && <p class='border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>{adr.tradeoff}</p>}
+    {showDetails && (description || features || callout) && (
+      <div class='space-y-2 border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>
+        {description && <p>{description}</p>}
+        {features && <ul class='list-disc space-y-1.5 pl-5'>{features.map((feature) => <li>{feature}</li>)}</ul>}
+        {callout && <p>{callout}</p>}
+      </div>
+    )}
   </div>
 
-  <p
+  {showTags && <p
     class='mt-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-[var(--mint)]'
     aria-label={`${title} stack`}
   >
@@ -66,5 +88,9 @@ const { title, subtitle, tags, repoUrl, adr } = entry.data;
         </>
       ))
     }
-  </p>
+  </p>}
+  {(downloadUnavailable || (showDetails && privacyUrl)) && <div class='mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs'>
+    {downloadUnavailable && <span class='text-[var(--muted)]'>Chrome extension download — unavailable</span>}
+    {showDetails && privacyUrl && <a href={privacyUrl} class='underline decoration-[var(--border)] underline-offset-4'>Privacy policy</a>}
+  </div>}
 </article>

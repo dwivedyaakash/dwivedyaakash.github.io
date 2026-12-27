@@ -24,10 +24,8 @@ pnpm-debug.log*
 test-results/
 playwright-report/
 
-# Local Spec Kit & agent tooling
+# Local agent tooling
 .agents/
-.specify/
-specs/
 
 # Editor config
 .vscode/

@@ -1,0 +1,22 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WorkCard from '../components/WorkCard.astro';
+import ThemeToggle from '../components/ThemeToggle.astro';
+import Footer from '../components/Footer.astro';
+
+const entry = (await getCollection('work')).find((item) => item.data.slug === 'tabx');
+if (!entry) throw new Error('TabX work entry is missing');
+---
+
+<BaseLayout title='TabX | Aakash Dwivedy' description='A minimal New Tab with a clean interface and bookmark search.' canonicalUrl='https://dwivedyaakash.github.io/tabx'>
+  <header class='flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4'>
+    <a href='/' class='font-mono text-xs underline decoration-[var(--border)] underline-offset-4'>← back to portfolio</a>
+    <ThemeToggle />
+  </header>
+  <section aria-labelledby='tabx-heading' class='py-10'>
+    <h1 id='tabx-heading' class='sr-only'>{entry.data.title}</h1>
+    <WorkCard entry={entry} linkTitle={false} />
+  </section>
+  <Footer />
+</BaseLayout>

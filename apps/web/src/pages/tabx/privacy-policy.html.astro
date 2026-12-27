@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ThemeToggle from '../../components/ThemeToggle.astro';
+import Footer from '../../components/Footer.astro';
+---
+
+<BaseLayout title='TabX privacy policy | Aakash Dwivedy' description='Privacy policy for the TabX Chrome New Tab extension.' canonicalUrl='https://dwivedyaakash.github.io/tabx/privacy-policy.html'>
+  <header class='flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4'>
+    <a href='/tabx' class='font-mono text-xs underline decoration-[var(--border)] underline-offset-4'>← back to TabX</a>
+    <ThemeToggle />
+  </header>
+
+  <article class='space-y-6 py-10 text-[15px] leading-relaxed text-[var(--ink)] [&_code]:break-words [&_code]:rounded-sm [&_code]:bg-[var(--surface)] [&_code]:px-1 [&_code]:text-[0.9em]'>
+    <h1 class='text-2xl font-semibold tracking-tight sm:text-3xl'>TabX privacy policy</h1>
+    <p>TabX is a Chrome New Tab extension designed to run locally in your browser profile. TabX has no backend servers, analytics, telemetry, or automatic external network requests.</p>
+
+    <section aria-labelledby='local-data'>
+      <h2 id='local-data' class='mb-3 text-lg font-semibold'>Data handled locally by TabX</h2>
+      <ul class='list-disc space-y-3 pl-5'>
+        <li><strong>Wallpaper images and startup cache</strong>: When you select a JPG, JPEG, PNG, or WebP image from your device, TabX validates the file locally and stores the image bytes in your browser profile’s IndexedDB (<code>tabx</code> database). Your original image file on disk is never modified or moved. TabX also stores minimal non-image display state (active background mode, background color, whether an image is saved, date visibility, and custom date size) in <code>localStorage</code> (<code>tabx:startup</code>) to prevent startup visual flashes.</li>
+        <li><strong>Settings and appearance preferences</strong>: Background mode and colors, brightness and blur adjustments, date format/size/visibility, bookmarks bar visibility and appearance, settings icon visibility, and Minimal preset state/snapshot (<code>minimalPreset</code>, <code>minimalPresetSnapshot</code>) are stored in <code>chrome.storage.local</code> within your current Chrome profile and synchronized between open TabX tabs using <code>chrome.storage.onChanged</code> and an extension-local <code>BroadcastChannel</code>.</li>
+        <li><strong>Chrome bookmarks, folders, and search</strong>: The bookmarks bar and bookmark search are disabled until you grant optional access. When enabled, TabX reads Chrome’s bookmark tree in memory on the New Tab page and in the toolbar search popup. Search queries are processed strictly in memory and are never saved or transmitted. User-initiated actions (such as Add, Edit, Move, Paste, Delete, Undo, and drag-and-drop) modify Chrome’s own bookmarks through the Chrome Bookmarks API. Managed bookmarks remain read-only. Bookmark Cut, Copy, and Undo state is kept only in memory for the current New Tab page and is cleared when bookmark access is disabled, revoked, or the page closes. TabX does not read or write your system clipboard.</li>
+        <li><strong>Favicons</strong>: Website icons are loaded solely from Chrome’s local Manifest V3 <code>/_favicon/</code> handler (<code>_favicon/</code>). TabX uses a built-in fallback icon when unavailable and never contacts external websites to fetch icons.</li>
+        <li><strong>Incognito status</strong>: TabX checks Chrome’s <code>isAllowedIncognitoAccess</code> setting only to determine whether Chrome permits <strong>Open in incognito window</strong> actions and to guide you to Chrome’s extension settings if disabled. This status is not stored or transmitted.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby='data-sharing'>
+      <h2 id='data-sharing' class='mb-3 text-lg font-semibold'>Data sharing and Chrome synchronization</h2>
+      <div class='space-y-4'>
+        <p>TabX does not transmit, sell, or share any data with external services or third parties. Opening a bookmark or clicking an About link (<code>dwivedyaakash.github.io</code> or <code>github.com/dwivedyaakash/TabX</code>) directs Chrome to open the URL you selected.</p>
+        <p>If you enable Chrome Sync in your browser, Chrome itself may synchronize your Chrome bookmarks across your devices according to your Chrome settings. TabX’s own <code>chrome.storage.local</code> preferences, <code>localStorage</code> startup cache, and IndexedDB wallpaper remain local to your current Chrome profile.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby='permissions'>
+      <h2 id='permissions' class='mb-3 text-lg font-semibold'>Permissions</h2>
+      <ul class='list-disc space-y-3 pl-5'>
+        <li><strong><code>storage</code> (required)</strong>: Stores your TabX appearance, preset, and visibility preferences locally in your Chrome profile.</li>
+        <li><strong><code>bookmarks</code> (optional)</strong>: Requested only when you enable the <strong>Bookmarks</strong> switch or click <strong>Enable bookmarks</strong> in search. Used to display, search, and perform user-initiated edits on your Chrome bookmarks.</li>
+        <li><strong><code>favicon</code> (optional)</strong>: Requested alongside <code>bookmarks</code> to display Chrome’s locally cached website icons.</li>
+      </ul>
+    </section>
+
+    <section aria-labelledby='deleting-data'>
+      <h2 id='deleting-data' class='mb-3 text-lg font-semibold'>Deleting your data</h2>
+      <div class='space-y-4'>
+        <p>Using <strong>Reset to defaults</strong> in TabX Settings deletes the saved wallpaper from IndexedDB, removes the <code>localStorage</code> startup cache, and resets TabX preferences to their defaults without affecting your Chrome bookmarks, permissions, or original image files. Removing TabX from Chrome removes all extension-local storage (<code>chrome.storage.local</code>, <code>localStorage</code>, and IndexedDB).</p>
+        <p>TabX’s use of information received from Chrome APIs adheres to the <a href='https://developer.chrome.com/docs/webstore/program-policies/policies'>Chrome Web Store User Data Policy</a>, including the Limited Use requirements.</p>
+      </div>
+    </section>
+  </article>
+  <Footer />
+</BaseLayout>

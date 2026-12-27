@@ -19,7 +19,14 @@ export const WorkEntrySchema = z
     tags: z.array(z.string().min(1)).min(1),
     repoUrl: z.string().min(1).optional(),
     status: z.enum(['shipped', 'sanitized-nda', 'in-progress']),
-    adr: WorkAdrSchema,
+    adr: WorkAdrSchema.optional(),
+    pageUrl: z.string().startsWith('/').optional(),
+    description: z.string().min(1).optional(),
+    features: z.array(z.string().min(1)).optional(),
+    privacyNotice: z.string().min(1).optional(),
+    callout: z.string().min(1).optional(),
+    privacyUrl: z.string().startsWith('/').optional(),
+    downloadUnavailable: z.boolean().optional(),
   })
   .refine(
     (entry) => entry.status !== 'sanitized-nda' || entry.repoUrl === undefined,
