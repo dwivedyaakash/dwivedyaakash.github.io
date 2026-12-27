@@ -82,23 +82,23 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     page,
   }) => {
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
 
     const toggle = page.locator('[data-theme-toggle]');
     const paperSeg = toggle.locator("[data-theme-segment='paper']");
     const nightSeg = toggle.locator("[data-theme-segment='night']");
     await expect(toggle).toContainText('paper');
     await expect(toggle).toContainText('night');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect(paperSeg).toHaveCSS('font-weight', '600');
-    await toggle.click();
-
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
     await expect(toggle).toHaveAttribute('aria-pressed', 'true');
     await expect(nightSeg).toHaveCSS('font-weight', '600');
+    await toggle.click();
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
+    await expect(paperSeg).toHaveCSS('font-weight', '600');
 
     await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
 
     // Simulate privacy mode where localStorage throws
     await page.addInitScript(() => {
@@ -109,9 +109,9 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
       });
     });
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await page.locator('[data-theme-toggle]').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await page.locator('[data-theme-toggle]').click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
   });
 
   test('copies email on click with copied feedback and preserves mailto href', async ({
@@ -185,7 +185,7 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     });
 
     await page.locator('[data-theme-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
 
     for (const width of VIEWPORTS) {
       await page.setViewportSize({ width, height: 812 });

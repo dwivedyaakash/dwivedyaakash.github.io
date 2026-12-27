@@ -18,7 +18,7 @@ const {
 ---
 
 <!doctype html>
-<html lang='en' data-theme='paper'>
+<html lang='en' data-theme='night'>
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
@@ -42,7 +42,7 @@ const {
     <script is:inline>
       (function () {
         var applyTheme = function () {
-          var theme = 'paper';
+          var theme = 'night';
           try {
             var saved = window.localStorage.getItem('theme');
             if (saved === 'night' || saved === 'paper') theme = saved;

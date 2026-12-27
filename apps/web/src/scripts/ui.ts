@@ -10,7 +10,7 @@ function isEditableTarget(el: Element | null): boolean {
 }
 
 function getCurrentTheme(): ThemeName {
-  return document.documentElement.dataset.theme === 'night' ? 'night' : 'paper';
+  return document.documentElement.dataset.theme === 'paper' ? 'paper' : 'night';
 }
 
 function applyThemeChoice(theme: ThemeName): void {
