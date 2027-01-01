@@ -3,10 +3,11 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-
-  # January 1 at 00:15 UTC (5:45 a.m. in India)
   schedule:
-    - cron: "15 0 1 1 *"
+    # 11:05 a.m. India time (05:35 UTC)
+    - cron: "35 5 1 1 *"
+    # 12:05 p.m. India time (06:35 UTC)
+    - cron: "35 6 1 1 *"
 
   workflow_dispatch:
 
