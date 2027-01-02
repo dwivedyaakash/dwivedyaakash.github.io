@@ -10,8 +10,9 @@ Present Aakash Dwivedy's identity, engineering work, activity, experience, stack
 The home page SHALL pair a minimal, sticky desktop profile sidebar with a wider document-scrolling main column, stacking on mobile with the portrait beside the name and role where space permits. The sidebar intentionally omits availability status, section navigation, and theme controls.
 
 #### Scenario: Recruiter visits the home page
-- **WHEN** the visitor scrolls the home page at a desktop width with room for the profile
-- **THEN** the profile stays in view alongside the main content and provides Resume, GitHub, LinkedIn, X, LeetCode and Email using the existing destinations
+- **WHEN** the visitor scrolls the home page at a desktop width with room for the profile (`>= 64rem` wide and `>= 46rem` tall)
+- **THEN** the profile stays stationary (`position: sticky; top: 3.5rem`) alongside the main content and provides Resume, GitHub, LinkedIn, X, LeetCode and Email using the existing destinations
+- **AND** shorter desktop viewports and mobile widths keep the profile in normal document flow without clipping or overlap
 
 #### Scenario: Visitor navigates profile links
 - **WHEN** the profile links are displayed

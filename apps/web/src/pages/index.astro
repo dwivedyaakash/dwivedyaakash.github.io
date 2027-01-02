@@ -1,5 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
+import { siteConfig } from '../config/site';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Header from '../components/Header.astro';
 import WorkCard from '../components/WorkCard.astro';
@@ -14,7 +15,7 @@ const workEntries = (await getCollection('work')).sort(
 );
 ---
 
-<BaseLayout dashboard>
+<BaseLayout dashboard title={siteConfig.name}>
   <Header slot="profile" />
 
   <section

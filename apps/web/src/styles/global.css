@@ -165,7 +165,7 @@
 @media (min-width: 64rem) and (min-height: 46rem) {
   .dashboard-profile {
     position: sticky;
-    top: 2rem;
+    top: 3.5rem;
     min-height: calc(100svh - 7rem);
   }
   .sidebar-signature {

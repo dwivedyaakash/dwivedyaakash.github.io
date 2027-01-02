@@ -113,6 +113,15 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     expect(profileBox.width).toBeLessThanOrEqual(320);
     expect(mainBox.x).toBeGreaterThan(profileBox.x + profileBox.width);
     await expect(profile).toHaveCSS('position', 'sticky');
+    const initialY = (await profile.boundingBox())!.y;
+    const maxScroll = await page.evaluate(
+      () => document.documentElement.scrollHeight - window.innerHeight
+    );
+    for (const scrollY of [Math.round(maxScroll / 2), maxScroll, 0]) {
+      await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+      const currentY = (await profile.boundingBox())!.y;
+      expect(Math.abs(currentY - initialY)).toBeLessThanOrEqual(1);
+    }
     await expect(page.getByText('open to roles')).toHaveCount(0);
     await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toHaveCount(0);
     const portrait = profile.getByRole('img', {
