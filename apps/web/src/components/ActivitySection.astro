@@ -1,0 +1,33 @@
+---
+import { providers } from '../lib/activity';
+import { loadActivity } from '../lib/activity-store';
+import ActivityCard from './ActivityCard.astro';
+
+const now = new Date();
+const cards = await Promise.all(
+  providers.map(async (provider) => ({
+    provider,
+    state: await loadActivity(provider, '../../.activity'),
+  }))
+);
+---
+
+<section
+  id='activity'
+  aria-labelledby='activity-heading'
+  class='border-t border-[var(--border)] py-10'
+>
+  <h2
+    id='activity-heading'
+    class='font-mono text-xs font-medium text-[var(--muted)]'
+  >
+    // activity
+  </h2>
+  <div class='mt-6 grid min-w-0 gap-4'>
+    {
+      cards.map(({ provider, state }) => (
+        <ActivityCard provider={provider} state={state} now={now} />
+      ))
+    }
+  </div>
+</section>

@@ -97,6 +97,7 @@ function initContactForm(): void {
 
   form.addEventListener('submit', async (e: SubmitEvent) => {
     e.preventDefault();
+    if (submitBtn.disabled) return;
 
     const honeypot = form.querySelector<HTMLInputElement>('input[name="company_website"]');
     if (honeypot && honeypot.value.trim().length > 0) {
@@ -113,7 +114,8 @@ function initContactForm(): void {
     clearTimer();
     submitBtn.disabled = true;
     submitBtn.textContent = SENDING_BTN_LABEL;
-    statusEl.textContent = '';
+    statusEl.className = 'font-mono text-xs text-[var(--muted)]';
+    statusEl.textContent = 'Sending message…';
 
     try {
       await emailjs.sendForm(serviceId, templateId, form, { publicKey });
@@ -126,6 +128,8 @@ function initContactForm(): void {
       submitBtn.textContent = DEFAULT_BTN_LABEL;
     }
   });
+
+  submitBtn.disabled = false;
 }
 
 initContactForm();

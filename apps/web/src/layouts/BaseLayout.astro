@@ -7,6 +7,7 @@ interface Props {
   description?: string;
   canonicalUrl?: string;
   noindex?: boolean;
+  dashboard?: boolean;
 }
 
 const {
@@ -14,14 +15,16 @@ const {
   description = `${siteConfig.role} · ${siteConfig.tagline}`,
   canonicalUrl = siteConfig.canonicalUrl,
   noindex = false,
+  dashboard = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang='en' data-theme='night'>
+<html lang='en'>
   <head>
     <meta charset='UTF-8' />
     <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+    <meta name='color-scheme' content='dark' />
     <title>{title}</title>
     {noindex && <meta name='robots' content='noindex' />}
     <meta name='description' content={description} />
@@ -38,25 +41,8 @@ const {
     <meta property='twitter:title' content={title} />
     <meta property='twitter:description' content={description} />
     <link rel='icon' type='image/png' href='/favicon.png?v=1' />
-
-    <script is:inline>
-      (function () {
-        var applyTheme = function () {
-          var theme = 'night';
-          try {
-            var saved = window.localStorage.getItem('theme');
-            if (saved === 'night' || saved === 'paper') theme = saved;
-          } catch (e) {}
-          document.documentElement.dataset.theme = theme;
-        };
-        applyTheme();
-        window.addEventListener('pageshow', function (e) {
-          if (e.persisted) applyTheme();
-        });
-      })();
-    </script>
   </head>
-  <body id='top' class='min-h-screen bg-[var(--canvas)] text-[var(--ink)]'>
+  <body class='min-h-screen bg-[var(--canvas)] text-[var(--ink)]'>
     <a
       href='#main-content'
       class='sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:border focus:border-[var(--blue)] focus:bg-[var(--canvas)] focus:px-3 focus:py-1.5 focus:font-mono focus:text-xs focus:text-[var(--ink)]'
@@ -64,8 +50,9 @@ const {
       Skip to content
     </a>
 
-    <div class='mx-auto max-w-2xl px-6 py-10 sm:py-14'>
-      <main id='main-content'>
+    <div class:list={['mx-auto px-6 py-10 sm:py-14', dashboard ? 'dashboard-shell' : 'max-w-2xl']}>
+      <slot name='profile' />
+      <main id='main-content' class:list={[dashboard && 'min-w-0']}>
         <slot />
       </main>
     </div>

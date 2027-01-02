@@ -1,4 +1,5 @@
 ---
+import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -6,91 +7,209 @@ interface Props {
   showDetails?: boolean;
   linkTitle?: boolean;
   showTags?: boolean;
+  heading?: 'h1' | 'h3';
+  headingId?: string;
 }
 
-const { entry, showDetails = true, linkTitle = true, showTags = true } = Astro.props;
-const { title, subtitle, tags, repoUrl, adr, pageUrl, description, features, privacyNotice, privacyUrl, downloadUnavailable, callout } = entry.data;
+const {
+  entry,
+  showDetails = true,
+  linkTitle = true,
+  showTags = true,
+  heading: Heading = 'h3',
+  headingId,
+} = Astro.props;
+const {
+  title,
+  subtitle,
+  category,
+  preview,
+  tags,
+  repoUrl,
+  pageUrl,
+  installUrl,
+  description,
+  features,
+  privacyNotice,
+  privacyUrl,
+  callout,
+} = entry.data;
+
+const categoryLabels = {
+  ai: 'AI',
+  mobile: 'Mobile',
+  systems: 'Systems',
+  web: 'Web',
+};
+
+const headerMeta =
+  entry.data.slug === 'mindstack-ai'
+    ? 'Android · AI · RAG'
+    : `${categoryLabels[category]} · ${subtitle}`;
+
+const tagLabels: Record<string, string> = {
+  kotlin: 'Kotlin',
+  'jetpack compose': 'Jetpack Compose',
+  roomdb: 'RoomDB',
+  gemini: 'Gemini API',
+  html: 'HTML',
+  css: 'CSS',
+  javascript: 'JavaScript',
+  'chrome extension apis': 'Extension APIs',
+  indexeddb: 'IndexedDB',
+};
+
+const previewSizes = showDetails
+  ? '(min-width: 42rem) 37rem, calc(100vw - 3rem)'
+  : '(min-width: 65.25rem) 28rem, (min-width: 64rem) 42rem, (min-width: 44.25rem) 25rem, calc(100vw - 3rem)';
 ---
 
-<article class='work-card rounded-sm p-5'>
-  <div class='flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
-    <h3 class='text-base font-semibold text-[var(--ink)]'>
-      {
-        pageUrl && linkTitle ? (
-          <a
-            href={pageUrl}
-            class='group inline-flex items-baseline gap-1.5 underline decoration-[var(--border)] underline-offset-4'
-          >
-            <span>{title}</span>
-            <span
-              aria-hidden='true'
-              class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+<article
+  class='work-card flex min-w-0 flex-col overflow-hidden rounded-md border border-[var(--border)] bg-[var(--surface)]'
+>
+  {
+    preview && (
+      <Image
+        src={preview.image}
+        alt={preview.alt}
+        width={Math.min(preview.image.width, 1200)}
+        widths={[320, 480, 640, 960, 1200]}
+        sizes={previewSizes}
+        loading='lazy'
+        decoding='async'
+        class='block h-auto w-full border-b border-[var(--border)]'
+      />
+    )
+  }
+  <div class='flex flex-1 flex-col p-4 sm:p-5'>
+    <div class='flex flex-wrap items-center justify-between gap-x-3 gap-y-1'>
+      <Heading id={headingId} class='text-base font-semibold text-[var(--ink)]'>
+        {
+          pageUrl && linkTitle ? (
+            <a
+              href={pageUrl}
+              class='group inline-flex items-baseline gap-1.5 underline decoration-[var(--border)] underline-offset-4'
             >
-              ↗
-            </span>
-          </a>
-        ) : repoUrl ? (
+              <span>{title}</span>
+              <span
+                aria-hidden='true'
+                class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+              >
+                ↗
+              </span>
+            </a>
+          ) : repoUrl ? (
+            <a
+              href={repoUrl}
+              target='_blank'
+              rel='noopener noreferrer'
+              class='group inline-flex items-baseline gap-1.5 underline decoration-[var(--border)] underline-offset-4'
+            >
+              <span>{title}</span>
+              <span
+                aria-hidden='true'
+                class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+              >
+                ↗
+              </span>
+            </a>
+          ) : (
+            title
+          )
+        }
+      </Heading>
+      <div class='flex items-center gap-1.5'>
+        <p class='font-mono text-[11px] text-[var(--muted)]'>
+          {headerMeta}
+        </p>
+        {installUrl && (
           <a
-            href={repoUrl}
+            href={installUrl}
             target='_blank'
             rel='noopener noreferrer'
-            class='group inline-flex items-baseline gap-1.5 underline decoration-[var(--border)] underline-offset-4'
+            aria-label={`Install ${title} from the Chrome Web Store`}
+            title={`Install ${title} from the Chrome Web Store`}
+            class='inline-flex size-6 shrink-0 items-center justify-center rounded-sm bg-[color-mix(in_srgb,var(--mint)_10%,transparent)] text-[var(--mint)] no-underline transition-colors hover:bg-[color-mix(in_srgb,var(--mint)_18%,transparent)] focus-visible:bg-[color-mix(in_srgb,var(--mint)_18%,transparent)]'
           >
-            <span>{title}</span>
-            <span
+            <svg
               aria-hidden='true'
-              class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+              focusable='false'
+              width='15'
+              height='15'
+              viewBox='0 0 24 24'
+              fill='none'
+              stroke='currentColor'
+              stroke-width='1.75'
+              stroke-linecap='round'
+              stroke-linejoin='round'
             >
-              ↗
-            </span>
+              <path d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4' />
+              <polyline points='7 10 12 15 17 10' />
+              <line x1='12' y1='15' x2='12' y2='3' />
+            </svg>
           </a>
-        ) : (
-          title
+        )}
+      </div>
+    </div>
+
+    <div class='mt-2.5 max-w-[58ch] space-y-3'>
+      {
+        entry.body && (
+          <p class='text-[14.5px] leading-relaxed text-[var(--ink)] sm:text-[15px]'>
+            {entry.body.trim()}
+          </p>
         )
       }
-    </h3>
-    <span class='font-mono text-xs text-[var(--muted)]'>{subtitle}</span>
-  </div>
 
-  <div class='mt-3.5 max-w-[58ch] space-y-3'>
+      {
+        showDetails && privacyNotice && (
+          <p class='text-[14.5px] leading-relaxed text-[var(--muted)]'>
+            {privacyNotice}
+          </p>
+        )
+      }
+      {
+        showDetails && (description || features || callout) && (
+          <div class='space-y-2 border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>
+            {description && <p>{description}</p>}
+            {features && (
+              <ul class='list-disc space-y-1.5 pl-5'>
+                {features.map((feature) => (
+                  <li>{feature}</li>
+                ))}
+              </ul>
+            )}
+            {callout && <p>{callout}</p>}
+          </div>
+        )
+      }
+    </div>
+
     {
-      entry.body && (
-        <p class='text-[14.5px] leading-relaxed text-[var(--ink)] sm:text-[15px]'>
-          {entry.body.trim()}
-        </p>
+      (showTags || (showDetails && privacyUrl)) && (
+        <div class='mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 pt-4'>
+          {showTags && (
+            <ul
+              class='flex flex-wrap items-center gap-1.5'
+              aria-label={`${title} stack`}
+            >
+              {tags.map((tag) => (
+                <li class='rounded-full bg-[var(--canvas)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--muted)]'>
+                  {tagLabels[tag] ?? tag}
+                </li>
+              ))}
+            </ul>
+          )}
+          {showDetails && privacyUrl && (
+            <a
+              href={privacyUrl}
+              class='ml-auto shrink-0 font-mono text-xs underline decoration-[var(--border)] underline-offset-4'
+            >
+              Privacy policy
+            </a>
+          )}
+        </div>
       )
     }
-
-    {showDetails && privacyNotice && <p class='text-[14.5px] leading-relaxed text-[var(--muted)]'>{privacyNotice}</p>}
-    {adr && <p class='border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>{adr.tradeoff}</p>}
-    {showDetails && (description || features || callout) && (
-      <div class='space-y-2 border-l-2 border-[var(--mint)] pl-3 text-[13.5px] leading-relaxed text-[var(--muted)] sm:text-[14px]'>
-        {description && <p>{description}</p>}
-        {features && <ul class='list-disc space-y-1.5 pl-5'>{features.map((feature) => <li>{feature}</li>)}</ul>}
-        {callout && <p>{callout}</p>}
-      </div>
-    )}
   </div>
-
-  {showTags && <p
-    class='mt-4 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-xs text-[var(--mint)]'
-    aria-label={`${title} stack`}
-  >
-    {
-      tags.map((tag, idx) => (
-        <>
-          <span>{tag}</span>
-          {idx < tags.length - 1 && (
-            <span aria-hidden='true' class='select-none text-[var(--muted)]'>
-              ·
-            </span>
-          )}
-        </>
-      ))
-    }
-  </p>}
-  {(downloadUnavailable || (showDetails && privacyUrl)) && <div class='mt-4 flex flex-wrap gap-x-5 gap-y-2 font-mono text-xs'>
-    {downloadUnavailable && <span class='text-[var(--muted)]'>Chrome extension download — unavailable</span>}
-    {showDetails && privacyUrl && <a href={privacyUrl} class='underline decoration-[var(--border)] underline-offset-4'>Privacy policy</a>}
-  </div>}
 </article>

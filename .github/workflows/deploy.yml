@@ -4,21 +4,28 @@ on:
   push:
     branches: [main]
   schedule:
-    # 11:05 a.m. India time (05:35 UTC)
-    - cron: "35 5 1 1 *"
-    # 12:05 p.m. India time (06:35 UTC)
-    - cron: "35 6 1 1 *"
+    # Weekly activity refresh: Sunday 9:00 a.m. India time (03:30 UTC)
+    - cron: "30 3 * * 0"
 
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
+
+concurrency:
+  group: github-pages
+  queue: max
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      should_deploy: ${{ steps.release.outputs.should_deploy }}
+      activity_fingerprint: ${{ steps.activity.outputs.fingerprint }}
+    env:
+      ACTIVITY_SNAPSHOT_DIR: ${{ github.workspace }}/.activity
+      WEEKLY_ACTIVITY: ${{ github.event.schedule == '30 3 * * 0' }}
+      REFRESH_ACTIVITY: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -35,7 +42,58 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Restore activity snapshots
+        uses: actions/cache/restore@v4
+        with:
+          path: .activity
+          key: portfolio-activity-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-activity-v1-
+        continue-on-error: true
+
+      - name: Refresh, bootstrap, or read public activity
+        id: activity
+        env:
+          ACTIVITY_GITHUB_TOKEN: ${{ secrets.ACTIVITY_GITHUB_TOKEN || github.token }}
+        run: |
+          if [[ "$REFRESH_ACTIVITY" == 'true' ]]; then
+            pnpm activity:refresh
+          elif [[ "$GITHUB_EVENT_NAME" == 'push' ]]; then
+            pnpm activity:refresh --bootstrap
+          else
+            pnpm activity:refresh --fingerprint-only
+          fi
+
+      - name: Persist activity snapshots
+        if: steps.activity.outputs.cache_changed == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .activity
+          key: portfolio-activity-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        continue-on-error: true
+
+      - name: Check for an identical successful deployment
+        if: env.WEEKLY_ACTIVITY == 'true'
+        id: published
+        uses: actions/cache/restore@v4
+        with:
+          path: .activity-published
+          key: portfolio-pages-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: portfolio-pages-v1-
+        continue-on-error: true
+
+      - name: Select deployment
+        id: release
+        env:
+          ACTIVITY_FINGERPRINT: ${{ steps.activity.outputs.fingerprint }}
+        run: |
+          if [[ "$WEEKLY_ACTIVITY" == 'true' && -f .activity-published && "$(cat .activity-published)" == "$ACTIVITY_FINGERPRINT" ]]; then
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Run strict verification gates
+        if: steps.release.outputs.should_deploy == 'true'
         env:
           PUBLIC_EMAILJS_SERVICE_ID: ${{ vars.PUBLIC_EMAILJS_SERVICE_ID || secrets.PUBLIC_EMAILJS_SERVICE_ID }}
           PUBLIC_EMAILJS_TEMPLATE_ID: ${{ vars.PUBLIC_EMAILJS_TEMPLATE_ID || secrets.PUBLIC_EMAILJS_TEMPLATE_ID }}
@@ -43,12 +101,17 @@ jobs:
         run: pnpm check && pnpm check:contrast && pnpm build && pnpm check:placeholders --strict
 
       - name: Upload Pages artifact
+        if: steps.release.outputs.should_deploy == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: apps/web/dist
 
   deploy:
     needs: build
+    permissions:
+      pages: write
+      id-token: write
+    if: needs.build.outputs.should_deploy == 'true'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -57,3 +120,15 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Record successful activity deployment
+        env:
+          ACTIVITY_FINGERPRINT: ${{ needs.build.outputs.activity_fingerprint }}
+        run: printf '%s\n' "$ACTIVITY_FINGERPRINT" > .activity-published
+
+      - name: Persist deployment marker
+        uses: actions/cache/save@v4
+        with:
+          path: .activity-published
+          key: portfolio-pages-v1-${{ github.run_id }}-${{ github.run_attempt }}
+        continue-on-error: true

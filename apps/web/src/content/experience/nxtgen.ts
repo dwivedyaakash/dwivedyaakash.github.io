@@ -21,7 +21,7 @@ export const experienceEntries: ExperienceEntry[] = [
     bullets: [
       {
         system: 'M',
-        summary: 'Open-source sovereign agentic AI; prompt & voice workflows.',
+        summary: 'Open-source sovereign agentic AI, prompt & voice workflows.',
       },
       {
         system: 'SpeedCloud',
@@ -29,7 +29,7 @@ export const experienceEntries: ExperienceEntry[] = [
       },
       {
         system: 'MChat',
-        summary: 'Enterprise Mattermost client; custom builds & iOS/Android rollout.',
+        summary: 'Enterprise Mattermost client, custom builds & iOS/Android rollout.',
       },
       {
         system: 'CUP App',

@@ -1,0 +1,342 @@
+---
+import {
+  calendarWeeks,
+  isStale,
+  summarize,
+  type Provider,
+  type SnapshotState,
+} from '../lib/activity';
+import { siteConfig } from '../config/site';
+
+interface Props {
+  provider: Provider;
+  state: SnapshotState;
+  now: Date;
+}
+
+const { provider, state, now } = Astro.props;
+const { snapshot } = state;
+const github = provider === 'github';
+const name = github ? 'GitHub' : 'LeetCode';
+const unit = github ? 'contributions' : 'submissions';
+const weeks = snapshot ? calendarWeeks(snapshot) : [];
+const summary = snapshot ? summarize(snapshot.counts) : null;
+const stale = isStale(state, now);
+
+const iconPath = github
+  ? 'M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.86c-2.78.6-3.37-1.18-3.37-1.18-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03a9.56 9.56 0 0 1 5 0c1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.86v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z'
+  : 'm14 2-8.3 8.3a5 5 0 0 0 0 7.1l2.9 2.9a5 5 0 0 0 7.1 0l2.4-2.4M9.2 6.8a5 5 0 0 1 7.1 0l2 2M10 13h10';
+
+const detailMetrics = summary
+  ? [
+      {
+        label: github ? 'Contributions in period' : 'Submissions in period',
+        value: summary.total,
+      },
+      {
+        label: github ? 'Active days' : 'Active submission days',
+        value: summary.active,
+      },
+      { label: 'Longest streak (days)', value: summary.longest },
+    ]
+  : [];
+
+const months = new Intl.DateTimeFormat('en', {
+  month: 'short',
+  timeZone: 'UTC',
+});
+const dates = new Intl.DateTimeFormat('en', {
+  dateStyle: 'medium',
+  timeZone: 'UTC',
+});
+const times = new Intl.DateTimeFormat('en', {
+  dateStyle: 'medium',
+  timeStyle: 'short',
+  timeZone: 'UTC',
+});
+const number = new Intl.NumberFormat('en', { maximumFractionDigits: 0 });
+const offsets = [0, 32, 54, 76, 100];
+
+const cell = 15;
+const size = 12;
+const left = 28;
+const top = 16;
+const displayWidth = Math.max(left, left + (weeks.length - 1) * cell + size);
+const displayHeight = top + 6 * cell + size;
+const weekdays = [
+  { label: 'Mon', row: 1 },
+  { label: 'Wed', row: 3 },
+  { label: 'Fri', row: 5 },
+];
+
+const rawMonthLabels = weeks.flatMap((week, index) => {
+  const day = week.find((entry) => entry?.date.endsWith('-01'));
+  return day ? [{ index, date: day.date }] : [];
+});
+const monthLabels: { index: number; date: string }[] = [];
+for (const label of rawMonthLabels) {
+  if (label.index >= weeks.length - 2) continue;
+  const prev = monthLabels.at(-1);
+  if (prev && label.index - prev.index < 3) continue;
+  monthLabels.push(label);
+}
+
+const range =
+  snapshot &&
+  `${dates.format(new Date(snapshot.start))} – ${dates.format(new Date(snapshot.end))}`;
+
+function level(count: number) {
+  if (count >= 10) return 4;
+  if (count >= 6) return 3;
+  if (count >= 3) return 2;
+  return count > 0 ? 1 : 0;
+}
+
+function cellDescription(day: { date: string; count: number | null }) {
+  return `${dates.format(new Date(day.date))}: ${
+    day.count === null
+      ? 'data unavailable'
+      : `${number.format(day.count)} ${day.count === 1 ? unit.slice(0, -1) : unit}`
+  }`;
+}
+---
+
+<article
+  class:list={[
+    'activity-card min-w-0 rounded-md border border-[var(--border)] bg-[var(--surface)] p-4 sm:p-5',
+    !github && 'activity-card-leetcode',
+  ]}
+  aria-labelledby={`${provider}-activity-heading`}
+>
+  <div class='flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5'>
+    <h3 id={`${provider}-activity-heading`} class='text-sm font-semibold'>
+      <a
+        href={siteConfig.links[provider]}
+        target='_blank'
+        rel='noopener noreferrer'
+        class='group inline-flex items-center gap-1.5 no-underline hover:underline'
+      >
+        <svg
+          aria-hidden='true'
+          focusable='false'
+          width='15'
+          height='15'
+          viewBox='0 0 24 24'
+          class='shrink-0 text-[var(--muted)]'
+        >
+          <path
+            d={iconPath}
+            fill={github ? 'currentColor' : 'none'}
+            stroke={github ? undefined : 'currentColor'}
+            stroke-width={github ? undefined : 2}
+            stroke-linecap='round'
+            stroke-linejoin='round'
+          />
+        </svg>
+        <span>{name}</span>
+        <span
+          aria-hidden='true'
+          class='font-mono text-xs font-normal text-[var(--muted)] group-hover:text-[var(--blue)]'
+        >
+          ↗
+        </span>
+      </a>
+    </h3>
+
+    {
+      snapshot && summary && (
+        <p class='font-mono text-xs text-[var(--muted)]'>
+          {github ? (
+            <>
+              <span class='text-sm font-semibold text-[var(--ink)]'>
+                {number.format(summary.total)}
+              </span>{' '}
+              {summary.total === 1 ? 'contribution' : 'contributions'}
+              <span class='text-[11px]'> · past year</span>
+            </>
+          ) : snapshot.solved ? (
+            <>
+              <span class='text-sm font-semibold text-[var(--ink)]'>
+                {number.format(snapshot.solved.total)}
+              </span>{' '}
+              solved
+              <span class='sr-only'> (unique problems)</span>
+              <span class='text-[11px]'> · all time</span>
+            </>
+          ) : (
+            <>
+              <span class='text-sm font-semibold text-[var(--ink)]'>
+                {number.format(summary.total)}
+              </span>{' '}
+              {summary.total === 1 ? 'submission' : 'submissions'}
+              <span class='text-[11px]'> · past year</span>
+            </>
+          )}
+        </p>
+      )
+    }
+  </div>
+
+  {
+    snapshot && summary ? (
+      <>
+        {stale && (
+          <p class='mt-2 text-xs text-[var(--ink)]'>
+            <strong class='font-medium'>Stale data.</strong>
+          </p>
+        )}
+        {summary.incomplete && (
+          <p class='mt-2 text-xs text-[var(--muted)]'>
+            Some dates are unavailable. Period statistics use known days only.
+          </p>
+        )}
+        {!summary.active && !summary.incomplete && (
+          <p class='mt-2 text-xs text-[var(--muted)]'>
+            No {unit} in this period.
+          </p>
+        )}
+
+        <div
+          class='activity-scroll mt-3 overflow-x-auto pb-1'
+          tabindex='0'
+          role='region'
+          aria-label={`${name} calendar, scroll horizontally for more dates`}
+        >
+          <svg
+            width={displayWidth}
+            height={displayHeight}
+            viewBox={`0 0 ${displayWidth} ${displayHeight}`}
+            role='img'
+            aria-label={`${name} ${unit}, ${range}.`}
+          >
+            {monthLabels.map(({ index, date }) => (
+              <text x={left + index * cell} y='10'>
+                {months.format(new Date(date))}
+              </text>
+            ))}
+            {weekdays.map(({ label, row }) => (
+              <text x='0' y={top + row * cell + 9.5}>
+                {label}
+              </text>
+            ))}
+            {weeks.map((week, column) =>
+              week.map(
+                (day, row) =>
+                  day && (
+                    <rect
+                      x={left + column * cell}
+                      y={top + row * cell}
+                      width={size}
+                      height={size}
+                      rx='2'
+                      class:list={[
+                        'activity-cell',
+                        day.count === null && 'activity-cell-missing',
+                      ]}
+                      style={
+                        day.count === null
+                          ? undefined
+                          : `--activity-level:${offsets[level(day.count)]}%`
+                      }
+                    >
+                      <title>{cellDescription(day)}</title>
+                    </rect>
+                  )
+              )
+            )}
+          </svg>
+        </div>
+
+        <div class='sr-only'>
+          <p>Period: {range} UTC.</p>
+          <p>
+            {summary.incomplete
+              ? 'Last partial snapshot update'
+              : 'Last successful update'}{' '}
+            <time datetime={snapshot.updatedAt}>
+              {times.format(new Date(snapshot.updatedAt))} UTC
+            </time>
+            .
+          </p>
+          <dl>
+            {detailMetrics.map(({ label, value }) => (
+              <div>
+                <dt>{label}</dt>
+                <dd>{number.format(value)}</dd>
+              </div>
+            ))}
+            {snapshot.solved && (
+              <>
+                <div>
+                  <dt>Unique problems solved (lifetime)</dt>
+                  <dd>{number.format(snapshot.solved.total)}</dd>
+                </div>
+                <div>
+                  <dt>Easy</dt>
+                  <dd>{number.format(snapshot.solved.easy)}</dd>
+                </div>
+                <div>
+                  <dt>Medium</dt>
+                  <dd>{number.format(snapshot.solved.medium)}</dd>
+                </div>
+                <div>
+                  <dt>Hard</dt>
+                  <dd>{number.format(snapshot.solved.hard)}</dd>
+                </div>
+              </>
+            )}
+            {snapshot.contestRating && (
+              <div>
+                <dt>Contest rating</dt>
+                <dd>{number.format(snapshot.contestRating)}</dd>
+              </div>
+            )}
+          </dl>
+          <ul>
+            {weeks.flat().map((day) => day && <li>{cellDescription(day)}</li>)}
+          </ul>
+        </div>
+      </>
+    ) : (
+      <p class='mt-2 text-xs text-[var(--muted)]'>
+        Activity is currently unavailable.
+      </p>
+    )
+  }
+</article>
+
+<style>
+  .activity-card {
+    --activity-accent: var(--mint);
+    --activity-empty: color-mix(in srgb, var(--border) 80%, var(--surface));
+  }
+  .activity-card-leetcode {
+    --activity-accent: var(--tangerine-pill);
+  }
+  .activity-scroll svg {
+    display: block;
+    width: 100%;
+    min-width: 34rem;
+    height: auto;
+  }
+  .activity-scroll text {
+    fill: var(--muted);
+    font: 10px var(--font-mono);
+  }
+  .activity-cell {
+    --activity-color: color-mix(
+      in srgb,
+      var(--activity-accent) var(--activity-level),
+      var(--activity-empty)
+    );
+    fill: var(--activity-color);
+    background: var(--activity-color);
+  }
+  .activity-cell-missing {
+    fill: none;
+    background: transparent;
+    stroke: var(--muted);
+    stroke-dasharray: 2 2;
+    border: 1px dashed var(--muted);
+  }
+</style>

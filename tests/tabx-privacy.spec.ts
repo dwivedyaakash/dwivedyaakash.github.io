@@ -27,7 +27,21 @@ test('sitemap lists the exact working TabX privacy policy URL', async ({ request
   const xml = await sitemap.text();
   expect(xml).toContain('<loc>https://dwivedyaakash.github.io/tabx/privacy-policy.html</loc>');
   expect(xml).not.toContain('<loc>https://dwivedyaakash.github.io/tabx/privacy-policy.html/</loc>');
-  for (const path of ['/', '/links/', '/tabx/', '/tabx/privacy-policy.html']) {
+  for (const path of ['/', '/tabx/', '/tabx/privacy-policy.html']) {
     expect((await request.get(path)).status(), path).toBe(200);
+  }
+});
+
+
+test('TabX and its policy share the permanent night layout across narrow and wide viewports', async ({ page }) => {
+  for (const route of ['/tabx/', '/tabx/privacy-policy.html']) {
+    await page.goto(route);
+    await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+    await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+    await expect(page.locator('footer a, footer button')).toHaveCount(0);
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 812 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
   }
 });

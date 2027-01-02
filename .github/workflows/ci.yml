@@ -28,6 +28,9 @@ jobs:
       - name: Strict TypeScript & Astro checks
         run: pnpm check
 
+      - name: Test developer activity normalization
+        run: pnpm test:activity
+
       - name: Build static site
         run: pnpm build
 

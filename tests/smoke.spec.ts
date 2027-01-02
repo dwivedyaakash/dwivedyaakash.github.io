@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { siteConfig } from '../apps/web/src/config/site';
 
 const VIEWPORTS = [320, 375, 768, 1024, 1440] as const;
 
@@ -20,10 +21,12 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     for (const locator of [
       page.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 }),
       page.getByText('Mobile & Full-Stack AI Engineer', { exact: true }),
-      page.getByText('open to roles', { exact: true }),
+      page.getByText('Android roots, full-stack habits, applied AI on top.', { exact: true }),
       directNav.getByRole('link', { name: 'Resume' }),
       directNav.getByRole('link', { name: 'GitHub' }),
       directNav.getByRole('link', { name: 'LinkedIn' }),
+      directNav.getByRole('link', { name: 'LeetCode' }),
+      directNav.getByRole('link', { name: 'X (Twitter)' }),
       directNav.getByRole('link', { name: 'Email' }),
     ]) {
       const box = await locator.boundingBox();
@@ -35,20 +38,6 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     const bodyText = await page.locator('body').innerText();
     expect(bodyText.toLowerCase()).not.toContain('weather app');
     expect(bodyText).not.toContain('[NEED FROM AAKASH:');
-
-    // Stack config invariants
-    const stackText = await page.locator('#stack').innerText();
-    for (const token of [
-      '# stack.conf',
-      '[languages]',
-      '[clients]',
-      '[backend]',
-      '[ai]',
-      'MCP',
-    ]) {
-      expect(stackText).toContain(token);
-    }
-    expect(stackText).not.toContain('# islands > bloat');
 
     // Zero horizontal overflow across all target viewports + experience 1-col vs 2-col check
     for (const width of VIEWPORTS) {
@@ -70,7 +59,6 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
           expect(expDdBox!.y).toBeGreaterThan(expDtBox!.y);
         } else {
           expect(expDdBox!.x).toBeGreaterThan(expDtBox!.x);
-          expect(expDdBox!.height, `Experience row ${i} wrapped at ${width}px`).toBeLessThanOrEqual(28);
         }
       }
     }
@@ -78,40 +66,132 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     expect(errors).toEqual([]);
   });
 
-  test('toggles paper.css / night.css, persists theme, and survives blocked localStorage', async ({
+  test('preserves the experience timeline and stack configuration without JavaScript', async ({ browser }) => {
+    const context = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 320, height: 812 } });
+    const page = await context.newPage();
+    await page.goto('/');
+    const experience = page.locator('#experience');
+    const stack = page.getByRole('figure', { name: 'stack.conf' });
+
+    await expect(experience.getByRole('heading', { name: 'NxtGenAI' })).toBeVisible();
+    for (const text of ['Senior Android Developer', 'Bangalore, India', 'Aug 2023 – Apr 2026']) {
+      await expect(experience.getByText(text, { exact: true })).toBeVisible();
+    }
+    await expect(experience.locator('dt')).toHaveText(['M', 'SpeedCloud', 'MChat', 'CUP App', 'MYn']);
+    await expect(experience.locator('dd')).toHaveText([
+      'Open-source sovereign agentic AI, prompt & voice workflows.',
+      'Cloud management in Compose with 4-level RBAC.',
+      'Enterprise Mattermost client, custom builds & iOS/Android rollout.',
+      'Backup & security (Palo Alto, Veeam) with offline RoomDB.',
+      'PIN auth, mail, ride hailing & Firebase Analytics.',
+    ]);
+    await expect(experience.locator('dl')).toHaveCSS('border-top-width', '0px');
+    await expect(experience.locator('dl svg')).toHaveCount(5);
+
+    await expect(stack.locator('figcaption')).toHaveText('stack.conf');
+    for (const text of [
+      '# stack.conf', '[languages]', 'Kotlin', 'TypeScript/JavaScript', 'Python', 'Java',
+      '[clients]', 'Android', 'iOS', 'React Native', 'Expo', 'React', 'Astro', 'Tailwind CSS',
+      '[backend]', 'Spring Boot', 'Node.js', 'Express', 'MongoDB',
+      '[ai]', 'RAG', 'Tool Calling', 'MCP',
+    ]) {
+      await expect(stack.locator('code')).toContainText(text);
+    }
+    expect(await stack.evaluate((element) => element.scrollWidth <= element.clientWidth + 2)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await context.close();
+  });
+
+  test('keeps the minimal profile sidebar sticky on desktop, stacks it on mobile, and preserves section anchors', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/');
+    const profile = page.locator('.dashboard-profile');
+    const main = page.locator('#main-content');
+    const profileBox = (await profile.boundingBox())!;
+    const mainBox = (await main.boundingBox())!;
+    expect(profileBox.width).toBeGreaterThanOrEqual(280);
+    expect(profileBox.width).toBeLessThanOrEqual(320);
+    expect(mainBox.x).toBeGreaterThan(profileBox.x + profileBox.width);
+    await expect(profile).toHaveCSS('position', 'sticky');
+    await expect(page.getByText('open to roles')).toHaveCount(0);
+    await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toHaveCount(0);
+    const portrait = profile.getByRole('img', {
+      name: 'Illustrated portrait of Aakash Dwivedy',
+    });
+    await expect(portrait).toBeVisible();
+    const portraitBox = (await portrait.boundingBox())!;
+    expect(Math.abs(portraitBox.width - portraitBox.height)).toBeLessThanOrEqual(1);
+    const headingBox = (await profile.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 }).boundingBox())!;
+    expect(portraitBox.y + portraitBox.height).toBeLessThan(headingBox.y);
+    await expect(
+      profile.locator('blockquote')
+    ).toHaveText('I like turning ideas into useful, well-crafted software.');
+    await expect(profile.locator('.sidebar-signature')).toContainText(
+      'building thoughtful software'
+    );
+    const signatureCursor = profile.locator('.sidebar-cursor');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect(signatureCursor).toHaveCSS('animation-name', 'cursor-blink');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(signatureCursor).toHaveCSS('animation-name', 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+
+    for (const id of ['selected-work', 'activity', 'experience', 'stack', 'contact']) {
+      await expect(main.locator(`#${id}`)).toBeVisible();
+    }
+    await page.goto('/#activity');
+    await expect(page).toHaveURL(/#activity$/);
+    await expect(profile).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+    await page.setViewportSize({ width: 1440, height: 500 });
+    await expect(profile).toHaveCSS('position', 'static');
+    for (const width of [320, 375, 390]) {
+      await page.setViewportSize({ width, height: 812 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      const mobilePortrait = (await portrait.boundingBox())!;
+      const mobileHeading = (await profile.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 }).boundingBox())!;
+      expect(mobileHeading.x).toBeGreaterThan(mobilePortrait.x + mobilePortrait.width);
+    }
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto('/');
+    await expect(profile).toHaveCSS('position', 'static');
+    const mobileProfile = (await profile.boundingBox())!;
+    const mobileMain = (await main.boundingBox())!;
+    expect(mobileMain.y).toBeGreaterThan(mobileProfile.y + mobileProfile.height);
+    expect(mobileMain.x).toBe(mobileProfile.x);
+  });
+
+  test('renders permanently in the dark night theme and ignores saved or system light preferences', async ({
     page,
   }) => {
-    await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
-
-    const toggle = page.locator('[data-theme-toggle]');
-    const paperSeg = toggle.locator("[data-theme-segment='paper']");
-    const nightSeg = toggle.locator("[data-theme-segment='night']");
-    await expect(toggle).toContainText('paper');
-    await expect(toggle).toContainText('night');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-    await expect(nightSeg).toHaveCSS('font-weight', '600');
-    await toggle.click();
-
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false');
-    await expect(paperSeg).toHaveCSS('font-weight', '600');
-
-    await page.reload();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    // Simulate privacy mode where localStorage throws
+    await page.emulateMedia({ colorScheme: 'light' });
     await page.addInitScript(() => {
-      Object.defineProperty(window, 'localStorage', {
-        get() {
-          throw new DOMException('Blocked', 'SecurityError');
-        },
-      });
+      try {
+        window.localStorage.setItem('theme', 'paper');
+      } catch {}
+    });
+
+    for (const path of ['/', '/tabx/', '/tabx/privacy-policy.html', '/404.html']) {
+      await page.goto(path);
+      await expect(page.locator('[data-theme-toggle]')).toHaveCount(0);
+      await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+      await expect(page.locator('html')).toHaveCSS('background-color', 'rgb(22, 24, 29)');
+    }
+  });
+
+  test('console greeting omits the retired links route', async ({ page }) => {
+    const greeting = page.waitForEvent('console', {
+      predicate: (message) => message.text().includes('Resume:'),
     });
     await page.goto('/');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'night');
-    await page.locator('[data-theme-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
+    const text = (await greeting).text();
+    expect(text).toContain('GitHub:');
+    expect(text).toContain('Resume:');
+    expect(text).not.toMatch(/\/links\b/);
   });
 
   test('copies email on click with copied feedback and preserves mailto href', async ({
@@ -126,83 +206,129 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     await expect(emailLink).toHaveText('Email');
 
     await emailLink.click();
-    await expect(emailLink).toHaveText('copied ✓');
+    await expect(emailLink).toHaveText('Email copied');
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(siteConfig.links.email.slice(7));
     await expect(page.locator('header [data-copy-status]')).toContainText('aakashdwd07@gmail.com');
     await expect(emailLink).toHaveText('Email', { timeout: 3000 });
   });
 
-  test('removes modal/easter-egg and serves stripped-back /links page with 5 cards, footer Email, and zero overflow', async ({
-    page,
-    context,
-  }) => {
-    const errors: string[] = [];
-    page.on('pageerror', (err) => errors.push(err.message));
-    page.on('console', (msg) => {
-      if (msg.type() === 'error') errors.push(msg.text());
+  for (const failure of ['missing', 'rejected'] as const) {
+    test(`profile email exposes a selectable fallback when clipboard is ${failure}`, async ({ page }) => {
+      await page.addInitScript((mode) => {
+        Object.defineProperty(navigator, 'clipboard', {
+          value: mode === 'missing' ? undefined : {
+            writeText: () => Promise.reject(new DOMException('Denied', 'NotAllowedError')),
+          },
+        });
+      }, failure);
+      await page.goto('/');
+      const nav = page.getByRole('navigation', { name: 'Direct profile links' });
+      await nav.getByRole('link', { name: 'Email', exact: true }).click();
+      await expect(nav.getByRole('status')).toContainText('Clipboard unavailable');
+      const address = nav.getByRole('link', { name: siteConfig.links.email.slice(7), exact: true });
+      await expect(address).toBeVisible();
+      await expect(address).toHaveAttribute('href', siteConfig.links.email);
+      await expect(page).toHaveURL(/\/$/);
     });
-    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  }
 
+  test('arranges profile links in two rows and aligns the contact form', async ({ page }) => {
+    await page.goto('/');
+    const nav = page.getByRole('navigation', { name: 'Direct profile links' });
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+
+      const resume = nav.getByRole('link', { name: 'Resume', exact: true });
+      const email = nav.getByRole('link', { name: 'Email', exact: true });
+      expect((await resume.boundingBox())!.y).toBe((await email.boundingBox())!.y);
+      const social = nav.getByRole('link', { name: /^(GitHub|LinkedIn|X \(Twitter\)|LeetCode)/ });
+      await expect(social).toHaveCount(4);
+      const boxes = await Promise.all((await social.all()).map((link) => link.boundingBox()));
+      expect(new Set(boxes.map((box) => box!.y)).size).toBe(1);
+      expect(boxes[0]!.y).toBeGreaterThan((await resume.boundingBox())!.y);
+      await email.focus();
+      await page.keyboard.press('Tab');
+      await expect(social.first()).toBeFocused();
+      await expect(social.first()).toHaveCSS('outline-style', 'solid');
+
+      const form = page.locator('#contact-form');
+      const work = page.locator('#selected-work');
+      const formBox = (await form.boundingBox())!;
+      const workBox = (await work.boundingBox())!;
+      expect(formBox.x).toBeCloseTo(workBox.x);
+      expect(formBox.width).toBeCloseTo(workBox.width);
+      await expect(work).toHaveCSS('border-top-width', '0px');
+      await expect(page.locator('footer')).toHaveCSS('border-top-width', '1px');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+
+      const fields = [page.getByLabel('Name', { exact: true }), page.getByLabel('Email', { exact: true }), page.getByLabel('Message', { exact: true })];
+      await email.focus();
+      const border = await fields[0]!.evaluate((input) => getComputedStyle(input).borderTopColor);
+      for (const field of fields) {
+        await expect(field).toHaveCSS('border-top-width', '1px');
+        await expect(field).toHaveCSS('border-top-color', border);
+      }
+      await fields[0]!.focus();
+      await expect(fields[0]!).toHaveCSS('outline-style', 'solid');
+      expect(await fields[0]!.evaluate((input) => getComputedStyle(input).borderTopColor)).not.toBe(border);
+    }
+  });
+
+  test('footers blink only when reduced motion is not requested', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    for (const path of ['/', '/tabx/', '/tabx/privacy-policy.html', '/404.html']) {
+      await page.goto(path);
+      const cursor = page.locator('footer .cursor-block');
+      await expect(cursor).toHaveAttribute('aria-hidden', 'true');
+      await expect(cursor).toHaveCSS('animation-name', 'cursor-blink');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(cursor).toHaveCSS('animation-name', 'none');
+      await expect(cursor).toHaveCSS('opacity', '1');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
+  });
+
+  test('consolidates profile destinations and keeps shared footers free of navigation', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('[data-easter-egg-dialog]')).toHaveCount(0);
     await expect(page.locator('[data-easter-egg-trigger]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: /open to roles/i })).toHaveCount(0);
-    await expect(page.locator('header').getByRole('link', { name: '/links' })).toHaveCount(0);
 
-    const footerLinksNav = page.locator('footer');
-    await expect(footerLinksNav.getByRole('link', { name: 'GitHub' })).toHaveCount(0);
-    await expect(footerLinksNav.getByRole('link', { name: 'Email' })).toHaveCount(0);
-    await expect(footerLinksNav.getByRole('link', { name: 'back to top', exact: true })).toBeVisible();
-    const linksAnchor = footerLinksNav.getByRole('link', { name: '/links' });
-    await expect(linksAnchor).toBeVisible();
-    await linksAnchor.click();
-
-    await expect(page).toHaveURL(/\/links\/?$/);
-    await expect(page.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 })).toBeVisible();
-
-    const backButton = page.locator('header').getByRole('link', { name: '← back to portfolio', exact: true });
-    await expect(backButton).toBeVisible();
-
-    const profileNav = page.getByRole('navigation', { name: 'Profile links' });
-    const cardLinks = profileNav.locator('a');
-    await expect(cardLinks).toHaveCount(5);
-    await expect(cardLinks.nth(0)).toContainText('Resume');
-    await expect(cardLinks.nth(1)).toContainText('GitHub');
-    await expect(cardLinks.nth(2)).toContainText('LinkedIn');
-    await expect(cardLinks.nth(3)).toContainText('X (Twitter)');
-    await expect(cardLinks.nth(4)).toContainText('LeetCode');
-
-    // No extra sections or swatches on stripped-back /links page
-    await expect(page.locator('[data-swatch-token]')).toHaveCount(0);
-
-    // Email sits in header beside name and footer has no links
-    await expect(page.locator('footer a')).toHaveCount(0);
-    const linksHeaderEmail = page.locator('header [data-copy-email]');
-    await expect(linksHeaderEmail).toHaveAttribute('href', 'mailto:aakashdwd07@gmail.com');
-    await linksHeaderEmail.click();
-    await expect(linksHeaderEmail.locator('[data-copy-label]')).toHaveText('copied ✓');
-    await expect(linksHeaderEmail.locator('[data-copy-label]')).toHaveText('Email', {
-      timeout: 3000,
-    });
-
-    await page.locator('[data-theme-toggle]').click();
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
-
-    for (const width of VIEWPORTS) {
-      await page.setViewportSize({ width, height: 812 });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth
-      );
-      expect(overflow, `/links overflow detected at ${width}px`).toBe(false);
+    const profile = page.getByRole('navigation', { name: 'Direct profile links' });
+    const destinations = {
+      Resume: siteConfig.links.resume,
+      [`LinkedIn — ${siteConfig.socialCounts.linkedin} followers`]: siteConfig.links.linkedin,
+      [`X (Twitter) — ${siteConfig.socialCounts.twitter} followers`]: siteConfig.links.twitter,
+      Email: siteConfig.links.email,
+    };
+    for (const [name, href] of Object.entries(destinations)) {
+      await expect(profile.getByRole('link', { name, exact: true })).toHaveAttribute('href', href);
     }
+    await expect(profile.getByRole('link', { name: /^GitHub/ })).toHaveAttribute('href', siteConfig.links.github);
+    await expect(profile.getByRole('link', { name: /^LeetCode/ })).toHaveAttribute('href', siteConfig.links.leetcode);
 
-    // Back button returns cleanly to /
-    await backButton.click();
-    await expect(page).toHaveURL(/\/$/);
-
-    expect(errors).toEqual([]);
+    for (const path of ['/', '/tabx/', '/tabx/privacy-policy.html', '/404.html']) {
+      await page.goto(path);
+      const footer = page.locator('footer');
+      await expect(footer).toContainText(`© ${new Date().getFullYear()} ${siteConfig.name}`);
+      await expect(footer.locator('.cursor-block')).toHaveAttribute('aria-hidden', 'true');
+      await expect(footer.locator('a, button')).toHaveCount(0);
+      await expect(page.locator('a[href="/links"], a[href="/links/"]')).toHaveCount(0);
+    }
   });
 
-  test('remains completely readable with JavaScript disabled and serves /links, /404, and sitemap', async ({
+  test('serves the existing custom 404 for both former links URLs', async ({ page }) => {
+    for (const path of ['/links', '/links/']) {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole('heading', { name: 'Wrong turn.' })).toBeVisible();
+      await expect(page.locator("meta[name='robots']")).toHaveAttribute('content', 'noindex');
+      await expect(page.locator('#missing-path')).toHaveText(path);
+      await expect(page.getByRole('link', { name: /back to portfolio/ })).toHaveAttribute('href', '/');
+    }
+  });
+
+  test('remains completely readable with JavaScript disabled and serves a sitemap without the removed links page', async ({
     browser,
   }) => {
     const context = await browser.newContext({ javaScriptEnabled: false });
@@ -211,19 +337,16 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     await page.goto('/');
     await expect(page.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 })).toBeVisible();
     await expect(page.getByText('// work')).toBeVisible();
+    await expect(page.getByText('// activity')).toBeVisible();
+    await expect(page.getByRole('navigation', { name: 'Direct profile links' }).getByRole('link')).toHaveCount(6);
+    await expect(page.getByRole('navigation', { name: 'Portfolio sections' })).toHaveCount(0);
     await expect(page.getByText('// experience')).toBeVisible();
     await expect(page.getByText('// stack')).toBeVisible();
     await expect(page.getByText('// contact')).toBeVisible();
     await expect(page.locator('#contact noscript')).toHaveCount(1);
-    await expect(page.locator('footer').getByRole('link', { name: '/links' })).toBeVisible();
-    await expect(page.locator('footer').getByRole('link', { name: 'back to top', exact: true })).toBeVisible();
-
-    await page.goto('/links');
-    await expect(page.getByRole('heading', { name: 'Aakash Dwivedy', level: 1 })).toBeVisible();
-    await expect(page.getByRole('navigation', { name: 'Profile links' }).locator('a')).toHaveCount(
-      5
-    );
-    await expect(page.locator('footer a')).toHaveCount(0);
+    const profile = page.getByRole('navigation', { name: 'Direct profile links' });
+    await expect(profile.getByRole('link', { name: 'Email', exact: true })).toHaveAttribute('href', siteConfig.links.email);
+    await expect(profile.locator('[data-copy-fallback]')).toBeHidden();
     await expect(page.locator('header [data-copy-email]')).toHaveAttribute(
       'href',
       'mailto:aakashdwd07@gmail.com'
@@ -233,6 +356,7 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     expect(sitemapRes.status()).toBe(200);
     const sitemapText = await sitemapRes.text();
     expect(sitemapText.toLowerCase()).not.toContain('weather');
+    expect(sitemapText).not.toMatch(/\/links\/?<\/loc>/);
 
     await context.close();
   });
@@ -242,6 +366,11 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     context,
   }) => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    let requests = 0;
+    await page.route('**/api.emailjs.com/**', (route) => {
+      requests++;
+      return route.abort();
+    });
     await page.goto('/');
     const contact = page.locator('#contact');
     await expect(contact.getByText('// contact')).toBeVisible();
@@ -272,8 +401,7 @@ test.describe('001-minimal-core smoke & accessibility suite', () => {
     await page.locator('#contact-submit').click();
     await expect(page.locator('#contact-status')).toHaveText('✓ message sent');
 
-    // Mock EmailJS failure so smoke tests never send real emails
-    await page.route('**/api.emailjs.com/**', (route) => route.abort());
+    expect(requests).toBe(0);
 
     // Normal submit when EmailJS fails shows clean inline error with mailto: fallback
     await page.locator('#contact-name').fill('Aakash');

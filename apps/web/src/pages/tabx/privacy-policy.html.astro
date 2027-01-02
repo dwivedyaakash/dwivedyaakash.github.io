@@ -1,13 +1,11 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import ThemeToggle from '../../components/ThemeToggle.astro';
 import Footer from '../../components/Footer.astro';
 ---
 
 <BaseLayout title='TabX privacy policy | Aakash Dwivedy' description='Privacy policy for the TabX Chrome New Tab extension.' canonicalUrl='https://dwivedyaakash.github.io/tabx/privacy-policy.html'>
-  <header class='flex items-center justify-between gap-4 border-b border-[var(--border)] pb-4'>
+  <header class='route-header'>
     <a href='/tabx' class='font-mono text-xs underline decoration-[var(--border)] underline-offset-4'>← back to TabX</a>
-    <ThemeToggle />
   </header>
 
   <article class='space-y-6 py-10 text-[15px] leading-relaxed text-[var(--ink)] [&_code]:break-words [&_code]:rounded-sm [&_code]:bg-[var(--surface)] [&_code]:px-1 [&_code]:text-[0.9em]'>

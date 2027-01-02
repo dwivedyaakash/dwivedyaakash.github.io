@@ -1,44 +1,12 @@
 ---
 import { siteConfig } from '../config/site';
 
-interface Props {
-  showLinks?: boolean;
-  showBackToTop?: boolean;
-}
-
-const { showLinks = true, showBackToTop = true } = Astro.props;
 const year = new Date().getFullYear();
-const isLinksPage = Astro.url.pathname === '/links' || Astro.url.pathname === '/links/';
 ---
 
 <footer class='border-t border-[var(--border)] pt-8 font-mono text-xs text-[var(--muted)]'>
-  <div class='flex flex-wrap items-center justify-between gap-4'>
-    <p class='inline-flex items-center gap-2 text-[var(--ink)]'>
-      <span>© {year} {siteConfig.name}</span>
-      <span class='cursor-block' aria-hidden='true'></span>
-    </p>
-
-    {
-      showLinks && (
-        <div class='flex flex-wrap items-center gap-5'>
-          <a
-            href='/links'
-            aria-current={isLinksPage ? 'page' : undefined}
-            class={
-              isLinksPage
-                ? 'font-medium text-[var(--ink)] underline decoration-[var(--blue)] underline-offset-4'
-                : 'underline decoration-[var(--border)] underline-offset-4'
-            }
-          >
-            /links
-          </a>
-          {showBackToTop && (
-            <a href='#top' class='underline decoration-[var(--border)] underline-offset-4'>
-              back to top
-            </a>
-          )}
-        </div>
-      )
-    }
-  </div>
+  <p class='inline-flex items-center gap-2 text-[var(--ink)]'>
+    <span>© {year} {siteConfig.name}</span>
+    <span class='cursor-block' aria-hidden='true'></span>
+  </p>
 </footer>

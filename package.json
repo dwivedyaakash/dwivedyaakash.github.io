@@ -11,6 +11,8 @@
     "check": "pnpm --filter @portfolio/web check",
     "check:placeholders": "tsx scripts/check-placeholders.ts",
     "check:contrast": "tsx scripts/check-contrast.ts",
+    "activity:refresh": "tsx scripts/refresh-activity.ts",
+    "test:activity": "tsx --test tests/activity.test.ts",
     "test:smoke": "playwright test",
     "format": "prettier --write ."
   },

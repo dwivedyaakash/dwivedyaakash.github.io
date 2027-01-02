@@ -1,40 +1,152 @@
 ---
 import { experienceEntries } from '../content/experience/nxtgen';
+
+type IconKind = 'layers' | 'cloud' | 'message' | 'shield' | 'chart';
+
+const systemIcons: Record<string, IconKind> = {
+  M: 'layers',
+  SpeedCloud: 'cloud',
+  MChat: 'message',
+  'CUP App': 'shield',
+  MYn: 'chart',
+};
 ---
 
-<section id='experience' aria-labelledby='experience-heading' class='border-t border-[var(--border)] py-10'>
-  <h2 id='experience-heading' class='font-mono text-xs font-medium text-[var(--muted)]'>
+<section
+  id='experience'
+  aria-labelledby='experience-heading'
+  class='border-t border-[var(--border)] py-10'
+>
+  <h2
+    id='experience-heading'
+    class='font-mono text-xs font-medium text-[var(--muted)]'
+  >
     // experience
   </h2>
 
-  <div class='mt-6 space-y-8'>
+  <div class='ml-1 mt-6 space-y-7 border-l border-[var(--border)] pl-5 sm:pl-7'>
     {
       experienceEntries.map((exp) => (
-        <article>
-          <div class='flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
+        <article class='relative'>
+          <span
+            class='absolute -left-5 top-2 size-2 -translate-x-1/2 rounded-full bg-[var(--mint)] sm:-left-7'
+            aria-hidden='true'
+          />
+          <header class='flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4'>
             <div>
-              <h3 class='text-base font-semibold text-[var(--ink)]'>{exp.company}</h3>
-              <p class='mt-0.5 text-[14px] text-[var(--muted)]'>
-                {exp.role} · {exp.location}
+              <h3 class='text-lg font-semibold text-[var(--ink)]'>
+                {exp.company}
+              </h3>
+              <p class='mt-0.5 text-sm font-medium text-[var(--ink)]'>
+                {exp.role}
               </p>
             </div>
-            <p class='font-mono text-xs whitespace-nowrap text-[var(--muted)] sm:shrink-0 sm:text-right'>
-              {exp.period}
-            </p>
-          </div>
+            <div class='space-y-1 font-mono text-xs leading-relaxed text-[var(--muted)] sm:shrink-0 sm:text-right'>
+              <p class='inline-flex items-center gap-1.5 sm:justify-end'>
+                <svg
+                  aria-hidden='true'
+                  focusable='false'
+                  width='13'
+                  height='13'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='1.75'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                  class='shrink-0'
+                >
+                  <rect x='3' y='4' width='18' height='18' rx='2' ry='2' />
+                  <line x1='16' y1='2' x2='16' y2='6' />
+                  <line x1='8' y1='2' x2='8' y2='6' />
+                  <line x1='3' y1='10' x2='21' y2='10' />
+                </svg>
+                <span>{exp.period}</span>
+              </p>
+              <p class='flex items-center gap-1.5 sm:justify-end'>
+                <svg
+                  aria-hidden='true'
+                  focusable='false'
+                  width='13'
+                  height='13'
+                  viewBox='0 0 24 24'
+                  fill='none'
+                  stroke='currentColor'
+                  stroke-width='1.75'
+                  stroke-linecap='round'
+                  stroke-linejoin='round'
+                  class='shrink-0'
+                >
+                  <path d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z' />
+                  <circle cx='12' cy='10' r='3' />
+                </svg>
+                <span>{exp.location}</span>
+              </p>
+            </div>
+          </header>
 
-          <dl class='mt-4 border-l-2 border-[var(--border)] pl-4'>
-            {exp.bullets.map((bullet) => (
-              <div class='grid grid-cols-1 gap-y-0.5 py-1.5 sm:grid-cols-[7.5rem_1fr] sm:items-baseline sm:gap-x-5'>
-                <dt class='shrink-0 font-mono text-[13px] font-medium text-[var(--ink)]'>
-                  {bullet.system}
-                </dt>
-                <dd class='text-[14.5px] leading-snug text-[var(--muted)]'>{bullet.summary}</dd>
-              </div>
-            ))}
+          <dl class='mt-4 space-y-2.5'>
+            {exp.bullets.map((bullet) => {
+              const icon = systemIcons[bullet.system] ?? 'layers';
+              return (
+                <div class='grid grid-cols-[1.75rem_minmax(0,1fr)] items-center gap-x-3 gap-y-0.5 sm:grid-cols-[1.75rem_7.25rem_minmax(0,1fr)] sm:items-baseline'>
+                  <span
+                    aria-hidden='true'
+                    class='experience-icon-box col-start-1 row-start-1 flex size-7 shrink-0 items-center justify-center self-center rounded-md text-[var(--mint)]'
+                  >
+                    <svg
+                      width='15'
+                      height='15'
+                      viewBox='0 0 24 24'
+                      fill='none'
+                      stroke='currentColor'
+                      stroke-width='1.75'
+                      stroke-linecap='round'
+                      stroke-linejoin='round'
+                    >
+                      {icon === 'layers' && (
+                        <>
+                          <polygon points='12 2 2 7 12 12 22 7 12 2' />
+                          <polyline points='2 17 12 22 22 17' />
+                          <polyline points='2 12 12 17 22 12' />
+                        </>
+                      )}
+                      {icon === 'cloud' && (
+                        <path d='M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z' />
+                      )}
+                      {icon === 'message' && (
+                        <path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z' />
+                      )}
+                      {icon === 'shield' && (
+                        <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' />
+                      )}
+                      {icon === 'chart' && (
+                        <>
+                          <line x1='18' y1='20' x2='18' y2='10' />
+                          <line x1='12' y1='20' x2='12' y2='4' />
+                          <line x1='6' y1='20' x2='6' y2='14' />
+                        </>
+                      )}
+                    </svg>
+                  </span>
+                  <dt class='col-start-2 row-start-1 font-mono text-[13px] font-medium text-[var(--ink)] sm:col-start-2'>
+                    {bullet.system}
+                  </dt>
+                  <dd class='col-start-2 row-start-2 text-sm leading-relaxed text-[var(--muted)] sm:col-start-3 sm:row-start-1'>
+                    {bullet.summary}
+                  </dd>
+                </div>
+              );
+            })}
           </dl>
         </article>
       ))
     }
   </div>
 </section>
+
+<style>
+  .experience-icon-box {
+    background-color: color-mix(in srgb, var(--mint) 10%, var(--surface));
+  }
+</style>

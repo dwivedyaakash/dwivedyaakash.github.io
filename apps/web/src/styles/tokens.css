@@ -1,11 +1,10 @@
 /*
  * Minimal Syntax Editorial Design System (90/10 Rule)
- * Default dark theme: night.css (:root and [data-theme="night"])
- * Optional light theme: paper.css ([data-theme="paper"])
+ * Permanent dark theme (night palette)
  */
 
-:root,
-[data-theme='night'] {
+:root {
+  color-scheme: dark;
   --canvas: #16181d;
   --surface: #1e2128;
   --ink: #e6e9ef;
@@ -19,18 +18,4 @@
 
   --font-sans: 'Inter', 'Inter Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-[data-theme='paper'] {
-  --canvas: #faf8f4;
-  --surface: #f2efe9;
-  --ink: #1f2328;
-  --muted: #59616e;
-  --border: #ddd7cc;
-  --blue: #1f4ed8;
-  --mint: #147a52;
-  --tangerine: #c2461a;
-  /* Derived WCAG AA pill-text variant on #F2EFE9 surface (5.33:1 contrast) */
-  --tangerine-pill: #ae3b12;
-  --selection: #fce588;
 }

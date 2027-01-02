@@ -26,14 +26,14 @@ const homeHref = import.meta.env.BASE_URL || '/';
     <div class='mt-7'>
       <a
         href={homeHref}
-        class='inline-flex items-center gap-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink)] no-underline transition-all duration-150 hover:-translate-x-[1px] hover:-translate-y-[1px] hover:border-[var(--blue)] hover:text-[var(--blue)] hover:shadow-[2px_2px_0_var(--blue)] motion-reduce:transition-none motion-reduce:hover:transform-none'
+        class='inline-flex items-center gap-1.5 rounded-sm border border-[var(--border)] bg-[var(--surface)] px-2.5 py-1 font-mono text-xs text-[var(--ink)] no-underline hover:border-[var(--blue)] hover:text-[var(--blue)]'
       >
         ← back to portfolio
       </a>
     </div>
   </section>
 
-  <Footer showBackToTop={false} />
+  <Footer />
 
   <script is:inline>
     (function () {

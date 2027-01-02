@@ -11,10 +11,6 @@ tags:
   - 'gemini'
 repoUrl: 'https://github.com/dwivedyaakash/MindStackAI'
 status: 'shipped'
-adr:
-  context: 'Mobile knowledge vaults typically upload personal notes to hosted vector databases before enabling semantic search or LLM Q&A.'
-  decision: 'Store note embeddings locally in RoomDB and run in-memory cosine similarity scans before sending only top-ranked chunks to the Gemini API.'
-  tradeoff: 'Why local — skipped a hosted vector DB to keep retrieval private and free, trading cross-device sync for simplicity.'
 ---
 
 On-device RAG knowledge vault. Stores embeddings in RoomDB for sub-millisecond local cosine search, then sends top chunks to Gemini.

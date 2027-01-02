@@ -1,7 +1,5 @@
 import { siteConfig } from '../config/site';
 
-type ThemeName = 'paper' | 'night';
-
 function isEditableTarget(el: Element | null): boolean {
   if (!el) return false;
   const tag = el.tagName.toLowerCase();
@@ -9,91 +7,36 @@ function isEditableTarget(el: Element | null): boolean {
   return (el as HTMLElement).isContentEditable;
 }
 
-function getCurrentTheme(): ThemeName {
-  return document.documentElement.dataset.theme === 'paper' ? 'paper' : 'night';
-}
-
-function applyThemeChoice(theme: ThemeName): void {
-  document.documentElement.dataset.theme = theme;
-  try {
-    window.localStorage.setItem('theme', theme);
-  } catch {
-    // Session-only fallback when localStorage is blocked
-  }
-
-  const toggleBtns = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
-  const isNight = theme === 'night';
-  toggleBtns.forEach((toggleBtn) => {
-    toggleBtn.setAttribute('aria-pressed', String(isNight));
-    toggleBtn.setAttribute(
-      'aria-label',
-      isNight ? 'Switch to paper light theme' : 'Switch to night dark theme'
-    );
-  });
-}
-
-function initThemeToggle(): void {
-  applyThemeChoice(getCurrentTheme());
-  const toggleBtns = document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
-  toggleBtns.forEach((toggleBtn) => {
-    toggleBtn.addEventListener('click', () => {
-      const next: ThemeName = getCurrentTheme() === 'night' ? 'paper' : 'night';
-      applyThemeChoice(next);
-    });
-  });
-}
-
 function initEmailCopy(): void {
-  const emailLinks = document.querySelectorAll<HTMLAnchorElement>('[data-copy-email]');
-  const statusEls = document.querySelectorAll<HTMLElement>('[data-copy-status]');
+  const link = document.querySelector<HTMLAnchorElement>('[data-copy-email]');
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+  const fallback = document.querySelector<HTMLElement>('[data-copy-fallback]');
+  if (!link || !status || !fallback) return;
 
-  emailLinks.forEach((emailLink) => {
-    const href = emailLink.getAttribute('href') ?? '';
-    if (!href.startsWith('mailto:')) return;
+  const address = link.getAttribute('href')?.match(/^mailto:([^?]+)(?:\?|$)/)?.[1];
+  if (!address) return;
 
-    const address = href.slice('mailto:'.length).split('?')[0]?.trim() ?? '';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return;
+  const defaultLabel = link.textContent?.trim() || 'Email';
+  let resetTimer: number | undefined;
 
-    const feedbackTarget =
-      emailLink.querySelector<HTMLElement>('[data-copy-label]') ?? emailLink;
-    const defaultLabel = feedbackTarget.textContent?.trim() || 'Email';
-    let resetTimer: number | undefined;
+  link.addEventListener('click', async (event) => {
+    event.preventDefault();
+    window.clearTimeout(resetTimer);
 
-    emailLink.addEventListener('click', (e: MouseEvent) => {
-      if (!navigator.clipboard?.writeText) return;
-      e.preventDefault();
-
-      navigator.clipboard
-        .writeText(address)
-        .then(() => {
-          if (resetTimer !== undefined) {
-            window.clearTimeout(resetTimer);
-          }
-          feedbackTarget.textContent = 'copied ✓';
-          feedbackTarget.classList.add('!text-[var(--mint)]');
-          if (feedbackTarget === emailLink) {
-            emailLink.classList.add('decoration-[var(--mint)]');
-          }
-          statusEls.forEach((el) => {
-            el.textContent = `${address} copied to clipboard.`;
-          });
-
-          resetTimer = window.setTimeout(() => {
-            feedbackTarget.textContent = defaultLabel;
-            feedbackTarget.classList.remove('!text-[var(--mint)]');
-            if (feedbackTarget === emailLink) {
-              emailLink.classList.remove('decoration-[var(--mint)]');
-            }
-            statusEls.forEach((el) => {
-              el.textContent = '';
-            });
-            resetTimer = undefined;
-          }, 1800);
-        })
-        .catch(() => {
-          window.location.href = href;
-        });
-    });
+    try {
+      await navigator.clipboard.writeText(address);
+      fallback.hidden = true;
+      link.textContent = 'Email copied';
+      status.textContent = `${address} copied to clipboard.`;
+      resetTimer = window.setTimeout(() => {
+        link.textContent = defaultLabel;
+        status.textContent = '';
+      }, 1800);
+    } catch {
+      link.textContent = defaultLabel;
+      fallback.hidden = false;
+      status.textContent = 'Clipboard unavailable. A direct email link is available below the profile links.';
+    }
   });
 }
 
@@ -112,11 +55,10 @@ function logDevToolsGreeting(): void {
   console.log(
     `%c ${siteConfig.name} — ${siteConfig.role} `,
     'background:#1F2328;color:#FAF8F4;padding:3px 6px;font-family:monospace;font-weight:600;',
-    `\nGitHub: ${siteConfig.links.github}\nResume: ${siteConfig.links.resume}\nLinks:  ${siteConfig.canonicalUrl}links`
+    `\nGitHub: ${siteConfig.links.github}\nResume: ${siteConfig.links.resume}`
   );
 }
 
-initThemeToggle();
 initEmailCopy();
 initAskShortcutStub();
 logDevToolsGreeting();
